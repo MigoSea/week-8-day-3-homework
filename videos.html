@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Food Blog - Videos</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.12/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <site-nav></site-nav>
+        
+        <!-- Main Container -->
+        <div class="container-fluid main-container">
+            <!-- Page Header -->
+            <div class="hero-section">
+                <h1>Food Videos</h1>
+                <p>Watch our collection of cooking demonstrations and food tips</p>
+            </div>
+            
+            <!-- Main Content -->
+            <main>
+                <h2>Featured Video Tutorials</h2>
+                
+                <!-- Video Grid -->
+                <div class="row">
+                    <div class="col-12 col-sm-6 col-lg-4 mb-4" v-for="video in videos" :key="video.id">
+                        <div class="card">
+                            <div class="video-container">
+                                <img :src="video.thumbnail" :alt="video.title" class="img-fluid" style="width: 100%; height: 100%;">
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ video.title }}</h5>
+                                <p class="card-text">{{ video.description }}</p>
+                                <small class="text-muted">Duration: {{ video.duration }}</small>
+                                <br>
+                                <button class="btn btn-primary btn-sm mt-2" @click="watchVideo(video)">Watch Video</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <!-- Video Player Modal -->
+            <div v-if="selectedVideo" class="profile-modal" role="dialog" aria-modal="true" :aria-label="selectedVideo.title + ' video'">
+                <button class="profile-close" type="button" aria-label="Close video" @click="closeVideo">&times;</button>
+                <h3>{{ selectedVideo.title }}</h3>
+                <div class="video-container mb-3">
+                    <iframe width="100%" height="400" :src="selectedVideo.videoUrl" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                <p><strong>Description:</strong> {{ selectedVideo.description }}</p>
+                <p><strong>Duration:</strong> {{ selectedVideo.duration }}</p>
+                <button type="button" @click="closeVideo">Close</button>
+            </div>
+            
+            <!-- Footer -->
+            <footer>{{ copyright }}</footer>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.min.js"></script>
+    
+    <!-- Vue App -->
+    <script>
+        // Load navigation component
+        const SiteNav = {
+            template: `
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="#" @click.prevent="navigate('index.html')">🍽️ Food Blog</a>
+                        <button class="navbar-toggler" type="button" @click="toggleMenu" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" :class="{ show: menuOpen }" id="navbarNav">
+                            <ul class="navbar-nav ms-auto">
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('index.html') }" href="#" @click.prevent="navigateTo('index.html')">Home</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('recipes.html') }" href="#" @click.prevent="navigateTo('recipes.html')">Recipes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('lifestyles.html') }" href="#" @click.prevent="navigateTo('lifestyles.html')">Lifestyles</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('videos.html') }" href="#" @click.prevent="navigateTo('videos.html')">Videos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('about.html') }" href="#" @click.prevent="navigateTo('about.html')">About</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            `,
+            data() {
+                return {
+                    menuOpen: false
+                };
+            },
+            methods: {
+                navigate(page) {
+                    this.menuOpen = false;
+                    window.location.href = page;
+                },
+                navigateTo(page) {
+                    this.navigate(page);
+                },
+                toggleMenu() {
+                    this.menuOpen = !this.menuOpen;
+                },
+                isActive(page) {
+                    const url = window.location.href;
+                    return url.includes(page);
+                }
+            },
+            mounted() {
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.navbar')) {
+                        this.menuOpen = false;
+                    }
+                });
+            }
+        };
+
+        // Main Vue Instance
+        new Vue({
+            el: '#app',
+            components: {
+                'site-nav': SiteNav
+            },
+            data: {
+                selectedVideo: null,
+                copyright: '© Copyright FOOD BLOG',
+                videos: [
+                    {
+                        id: 1,
+                        title: 'White Chicken Chili',
+                        description: 'Learn how to make creamy, delicious white chicken chili with tender chicken, white beans, and savory spices. A perfect comfort food for any occasion.',
+                        thumbnail: 'images/chili.jpg',
+                        duration: '15:42',
+                        videoUrl: 'https://www.youtube.com/embed/J2nkVBvxJqQ'
+                    },
+                    {
+                        id: 2,
+                        title: 'Classic Tomato Pasta Sauce',
+                        description: 'Discover how to make authentic Italian tomato pasta sauce from scratch with fresh herbs and simple ingredients. Perfect for weeknight dinners.',
+                        thumbnail: 'images/profile-placeholder.svg',
+                        duration: '12:08',
+                        videoUrl: 'https://www.youtube.com/embed/UITbKqf0rOU'
+                    },
+                    {
+                        id: 3,
+                        title: 'Vegetable Stir Fry',
+                        description: 'Master the techniques for perfect vegetable stir fry with colorful seasonal vegetables, ginger, and garlic. Learn proper wok technique and timing.',
+                        thumbnail: 'images/profile-placeholder.svg',
+                        duration: '10:25',
+                        videoUrl: 'https://www.youtube.com/embed/DV0xYclIAz4'
+                    },
+                    {
+                        id: 4,
+                        title: 'Chocolate Cake',
+                        description: 'Follow along as we make a rich, moist chocolate cake with creamy frosting. Perfect for dessert lovers and special occasions.',
+                        thumbnail: 'images/profile-placeholder.svg',
+                        duration: '18:35',
+                        videoUrl: 'https://www.youtube.com/embed/1p5vZvBhbq8'
+                    },
+                    {
+                        id: 5,
+                        title: 'Grilled Salmon',
+                        description: 'Learn professional grilling techniques for perfectly cooked salmon fillet with lemon and herbs. Tender, flaky, and delicious every time.',
+                        thumbnail: 'images/profile-placeholder.svg',
+                        duration: '8:42',
+                        videoUrl: 'https://www.youtube.com/embed/OQM3GHLdq7U'
+                    },
+                    {
+                        id: 6,
+                        title: 'Caesar Salad',
+                        description: 'Make authentic Caesar salad from scratch with homemade dressing, crisp romaine lettuce, and perfectly toasted croutons. Restaurant quality at home.',
+                        thumbnail: 'images/profile-placeholder.svg',
+                        duration: '9:15',
+                        videoUrl: 'https://www.youtube.com/embed/tpLh-d3K8Eg'
+                    }
+                ]
+            },
+            methods: {
+                watchVideo(video) {
+                    this.selectedVideo = video;
+                },
+                closeVideo() {
+                    this.selectedVideo = null;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

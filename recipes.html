@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Food Blog - Recipes</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+    
+    <!-- Vue.js -->
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.12/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <site-nav></site-nav>
+        
+        <!-- Main Container -->
+        <div class="container-fluid main-container">
+            <!-- Page Header -->
+            <div class="hero-section">
+                <h1>Our Recipes</h1>
+                <p>Discover delicious recipes from our food blog</p>
+            </div>
+            
+            <!-- Main Content -->
+            <main>
+                <h2>Featured Recipes</h2>
+                
+                <!-- Recipe Grid -->
+                <div class="row">
+                    <div class="col-12 col-sm-6 col-md-4 mb-4" v-for="recipe in recipes" :key="recipe.id">
+                        <div class="recipe-card">
+                            <img :src="recipe.image" :alt="recipe.title" class="img-fluid">
+                            <div class="recipe-card-body">
+                                <h5 class="recipe-card-title">{{ recipe.title }}</h5>
+                                <p class="recipe-card-text">{{ recipe.description }}</p>
+                                <div class="recipe-meta">
+                                    <small class="text-muted">Prep: {{ recipe.prepTime }} | Cook: {{ recipe.cookTime }}</small>
+                                </div>
+                                <button class="btn btn-primary btn-sm mt-2" @click="viewRecipe(recipe)">View Recipe</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <!-- Recipe Detail Modal -->
+            <div v-if="selectedRecipe" class="recipe-detail-modal" role="dialog" aria-modal="true" :aria-label="selectedRecipe.title + ' recipe'">
+                <div class="recipe-modal-content">
+                    <button class="recipe-modal-close" type="button" aria-label="Close recipe" @click="closeRecipe">&times;</button>
+                    <h2>{{ selectedRecipe.title }}</h2>
+                    <p class="recipe-description">{{ selectedRecipe.description }}</p>
+                    
+                    <div class="recipe-info-row">
+                        <span class="recipe-info-item"><strong>⏱ Prep:</strong> {{ selectedRecipe.prepTime }}</span>
+                        <span class="recipe-info-item"><strong>🍳 Cook:</strong> {{ selectedRecipe.cookTime }}</span>
+                        <span class="recipe-info-item"><strong>🍽 Servings:</strong> {{ selectedRecipe.servings }}</span>
+                    </div>
+                    
+                    <div class="recipe-section">
+                        <h3>Ingredients</h3>
+                        <ul class="ingredients-list">
+                            <li v-for="(ingredient, index) in selectedRecipe.ingredients" :key="index">{{ ingredient }}</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="recipe-section">
+                        <h3>Instructions</h3>
+                        <ol class="instructions-list">
+                            <li v-for="(instruction, index) in selectedRecipe.instructions" :key="index">{{ instruction }}</li>
+                        </ol>
+                    </div>
+                    
+                    <button class="btn btn-secondary mt-3" type="button" @click="closeRecipe">Close Recipe</button>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <footer>{{ copyright }}</footer>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.min.js"></script>
+    
+    <!-- Vue App -->
+    <script>
+        // Load navigation component first
+        const SiteNav = {
+            template: `
+                <nav class="navbar navbar-expand-lg navbar-light">
+                    <div class="container-fluid">
+                        <a class="navbar-brand" href="#" @click.prevent="navigate('index.html')">🍽️ Food Blog</a>
+                        <button class="navbar-toggler" type="button" @click="toggleMenu" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"></span>
+                        </button>
+                        <div class="collapse navbar-collapse" :class="{ show: menuOpen }" id="navbarNav">
+                            <ul class="navbar-nav ms-auto">
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('index.html') }" href="#" @click.prevent="navigateTo('index.html')">Home</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('recipes.html') }" href="#" @click.prevent="navigateTo('recipes.html')">Recipes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('lifestyles.html') }" href="#" @click.prevent="navigateTo('lifestyles.html')">Lifestyles</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('videos.html') }" href="#" @click.prevent="navigateTo('videos.html')">Videos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" :class="{ active: isActive('about.html') }" href="#" @click.prevent="navigateTo('about.html')">About</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            `,
+            data() {
+                return {
+                    menuOpen: false
+                };
+            },
+            methods: {
+                navigate(page) {
+                    this.menuOpen = false;
+                    window.location.href = page;
+                },
+                navigateTo(page) {
+                    this.navigate(page);
+                },
+                toggleMenu() {
+                    this.menuOpen = !this.menuOpen;
+                },
+                isActive(page) {
+                    const url = window.location.href;
+                    return url.includes(page);
+                }
+            },
+            mounted() {
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.navbar')) {
+                        this.menuOpen = false;
+                    }
+                });
+            }
+        };
+
+        // Main Vue Instance
+        new Vue({
+            el: '#app',
+            components: {
+                'site-nav': SiteNav
+            },
+            data: {
+                selectedRecipe: null,
+                copyright: '© Copyright FOOD BLOG',
+                recipes: [
+                    {
+                        id: 1,
+                        title: 'White Chicken Chili',
+                        description: 'A delicious and hearty white chicken chili made with tender chicken, white beans, and savory spices. Creamy, comforting, and perfect for gatherings.',
+                        image: 'images/chili.jpg',
+                        prepTime: '20 minutes',
+                        cookTime: '35 minutes',
+                        servings: '6-8',
+                        ingredients: [
+                            '2 tablespoons olive oil',
+                            '1 large onion, diced',
+                            '3 cloves garlic, minced',
+                            '2 pounds chicken breast, cubed',
+                            '6 cups chicken broth',
+                            '2 cans (15.5 oz each) Great Northern beans, drained and rinsed',
+                            '1 can (4 oz) diced green chilies',
+                            '1 teaspoon cumin',
+                            '1 teaspoon oregano',
+                            '1/2 teaspoon salt',
+                            '1/4 teaspoon black pepper',
+                            '1 cup heavy cream',
+                            'Tortilla strips and cilantro for garnish'
+                        ],
+                        instructions: [
+                            'Heat olive oil in a large pot over medium-high heat. Add diced onion and cook until softened, about 3-4 minutes.',
+                            'Add minced garlic and cook for 1 minute until fragrant.',
+                            'Add cubed chicken and cook until browned on all sides, about 5-6 minutes.',
+                            'Pour in chicken broth and bring to a boil. Reduce heat and simmer.',
+                            'Add white beans, green chilies, cumin, oregano, salt, and pepper. Stir well.',
+                            'Simmer for 15-20 minutes until chicken is cooked through and flavors blend.',
+                            'Stir in heavy cream and simmer for another 5 minutes. Do not boil.',
+                            'Taste and adjust seasonings as needed.',
+                            'Serve hot, garnished with tortilla strips and fresh cilantro.'
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: 'Classic Tomato Pasta',
+                        description: 'Fresh tomato sauce with Italian herbs and tender pasta, perfect for weeknight dinners. Simple, authentic, and absolutely delicious.',
+                        image: 'images/profile-placeholder.svg',
+                        prepTime: '15 minutes',
+                        cookTime: '20 minutes',
+                        servings: '4',
+                        ingredients: [
+                            '1 pound pasta (penne or spaghetti)',
+                            '3 tablespoons olive oil',
+                            '4 cloves garlic, minced',
+                            '2 cans (28 oz each) crushed tomatoes',
+                            '1 teaspoon dried basil',
+                            '1 teaspoon dried oregano',
+                            '1/2 teaspoon salt',
+                            '1/4 teaspoon black pepper',
+                            '1 tablespoon honey (optional)',
+                            'Fresh basil and Parmesan cheese for garnish'
+                        ],
+                        instructions: [
+                            'Bring a large pot of salted water to boil. Add pasta and cook until al dente according to package directions.',
+                            'While pasta cooks, heat olive oil in a large saucepan over medium heat.',
+                            'Add minced garlic and cook for 1 minute until fragrant.',
+                            'Pour in crushed tomatoes and stir. Add dried basil, oregano, salt, and pepper.',
+                            'Add honey if using, to balance acidity. Bring to a simmer.',
+                            'Simmer sauce for 15 minutes, stirring occasionally.',
+                            'Drain pasta and transfer to serving bowls.',
+                            'Ladle sauce over pasta and toss to combine.',
+                            'Garnish with fresh basil and grated Parmesan cheese. Serve immediately.'
+                        ]
+                    },
+                    {
+                        id: 3,
+                        title: 'Vegetable Stir Fry',
+                        description: 'Colorful seasonal vegetables stir-fried with ginger and garlic sauce. Quick, healthy, and bursting with flavor.',
+                        image: 'images/profile-placeholder.svg',
+                        prepTime: '25 minutes',
+                        cookTime: '15 minutes',
+                        servings: '4',
+                        ingredients: [
+                            '3 tablespoons vegetable oil',
+                            '2 tablespoons fresh ginger, minced',
+                            '4 cloves garlic, minced',
+                            '2 cups broccoli florets',
+                            '2 cups snap peas',
+                            '1 red bell pepper, sliced',
+                            '1 cup mushrooms, sliced',
+                            '1 cup carrots, julienned',
+                            '3 tablespoons soy sauce',
+                            '1 tablespoon rice vinegar',
+                            '1 tablespoon honey',
+                            '1 teaspoon sesame oil',
+                            'Sesame seeds and green onions for garnish',
+                            'Cooked rice for serving'
+                        ],
+                        instructions: [
+                            'Prepare all vegetables and have them ready near the stove.',
+                            'Heat vegetable oil in a large wok or skillet over high heat.',
+                            'Add ginger and garlic, stirring for about 30 seconds until fragrant.',
+                            'Add harder vegetables first (carrots and broccoli), stir-fry for 2-3 minutes.',
+                            'Add bell peppers, snap peas, and mushrooms. Continue stir-frying for 3-4 minutes until vegetables are tender-crisp.',
+                            'In a small bowl, whisk together soy sauce, rice vinegar, honey, and sesame oil.',
+                            'Pour sauce over vegetables and toss to coat evenly. Stir-fry for 1-2 minutes more.',
+                            'Garnish with sesame seeds and green onions.',
+                            'Serve immediately over steamed rice.'
+                        ]
+                    },
+                    {
+                        id: 4,
+                        title: 'Chocolate Cake',
+                        description: 'Rich and moist chocolate cake with creamy frosting for dessert lovers. A showstopping classic that everyone will enjoy.',
+                        image: 'images/profile-placeholder.svg',
+                        prepTime: '20 minutes',
+                        cookTime: '35 minutes',
+                        servings: '8',
+                        ingredients: [
+                            '1.75 cups all-purpose flour',
+                            '2 cups sugar',
+                            '3/4 cup cocoa powder',
+                            '2 teaspoons baking soda',
+                            '1 teaspoon baking powder',
+                            '1 teaspoon salt',
+                            '2 eggs',
+                            '1 cup strong black coffee',
+                            '1 cup buttermilk',
+                            '1/2 cup vegetable oil',
+                            '1 teaspoon vanilla extract',
+                            '1/2 cup butter (for frosting)',
+                            '2/3 cup cocoa powder (for frosting)',
+                            '3 cups powdered sugar',
+                            '1/3 cup milk'
+                        ],
+                        instructions: [
+                            'Preheat oven to 350°F. Grease and flour two 9-inch round cake pans.',
+                            'In a large bowl, combine flour, sugar, cocoa powder, baking soda, baking powder, and salt.',
+                            'Add eggs, coffee, buttermilk, oil, and vanilla. Beat with an electric mixer on medium speed for 2 minutes until well combined.',
+                            'Divide batter evenly between prepared pans.',
+                            'Bake for 30-35 minutes until a toothpick inserted in the center comes out clean.',
+                            'Cool layers in pans for 10 minutes, then turn out onto wire racks to cool completely.',
+                            'For frosting, cream butter until smooth. Add cocoa powder and mix well.',
+                            'Gradually add powdered sugar, alternating with milk, until frosting reaches spreading consistency.',
+                            'Place one cake layer on a plate and spread frosting on top. Add second layer.',
+                            'Frost the top and sides of the entire cake. Serve at room temperature.'
+                        ]
+                    },
+                    {
+                        id: 5,
+                        title: 'Grilled Salmon',
+                        description: 'Fresh salmon fillet grilled to perfection with lemon and herbs. Tender, flaky, and elegant enough for special dinners.',
+                        image: 'images/profile-placeholder.svg',
+                        prepTime: '15 minutes',
+                        cookTime: '15 minutes',
+                        servings: '2',
+                        ingredients: [
+                            '2 salmon fillets (6 oz each)',
+                            '3 tablespoons olive oil',
+                            '2 cloves garlic, minced',
+                            '1 lemon, sliced',
+                            '2 sprigs fresh rosemary',
+                            '2 sprigs fresh thyme',
+                            '1/2 teaspoon salt',
+                            '1/4 teaspoon black pepper',
+                            'Additional fresh herbs and lemon for garnish'
+                        ],
+                        instructions: [
+                            'Preheat grill to medium-high heat.',
+                            'Pat salmon fillets dry with paper towels.',
+                            'In a small bowl, combine olive oil, minced garlic, salt, and pepper.',
+                            'Brush salmon fillets with the oil mixture on both sides.',
+                            'Oil the grill grates to prevent sticking.',
+                            'Place salmon skin-side up on the grill.',
+                            'Grill for 5-6 minutes without moving.',
+                            'Carefully flip salmon and top each fillet with lemon slices and fresh herb sprigs.',
+                            'Grill for another 5-6 minutes until salmon flakes easily with a fork.',
+                            'Transfer to serving plates and garnish with fresh herbs and lemon wedges. Serve immediately.'
+                        ]
+                    },
+                    {
+                        id: 6,
+                        title: 'Caesar Salad',
+                        description: 'Crisp romaine lettuce with homemade Caesar dressing, Parmesan cheese, and croutons. Restaurant quality at home.',
+                        image: 'images/profile-placeholder.svg',
+                        prepTime: '15 minutes',
+                        cookTime: '0 minutes',
+                        servings: '4',
+                        ingredients: [
+                            '2 heads romaine lettuce, chopped',
+                            '1/2 cup Caesar dressing',
+                            '1/2 cup grated Parmesan cheese',
+                            '1 cup croutons',
+                            '2 cloves garlic (for dressing)',
+                            '3 tablespoons mayonnaise (for dressing)',
+                            '2 tablespoons lemon juice (for dressing)',
+                            '1 tablespoon Dijon mustard (for dressing)',
+                            '1 teaspoon Worcestershire sauce (for dressing)',
+                            '6 anchovy fillets, finely minced (for dressing)',
+                            '1/4 cup olive oil (for dressing)',
+                            'Salt and pepper to taste (for dressing)'
+                        ],
+                        instructions: [
+                            'For homemade dressing: mince garlic and combine with mayonnaise in a bowl.',
+                            'Add lemon juice, Dijon mustard, Worcestershire sauce, and minced anchovies.',
+                            'Whisk in olive oil slowly until emulsified. Season with salt and pepper to taste.',
+                            'Wash and dry romaine lettuce thoroughly.',
+                            'Chop lettuce into bite-sized pieces and place in a large bowl.',
+                            'Drizzle Caesar dressing over lettuce and toss until every piece is coated.',
+                            'Add croutons and half the Parmesan cheese, toss gently.',
+                            'Divide among serving bowls.',
+                            'Top each serving with additional Parmesan cheese.',
+                            'Serve immediately while croutons are still crispy.'
+                        ]
+                    }
+                ]
+            },
+            methods: {
+                viewRecipe(recipe) {
+                    this.selectedRecipe = recipe;
+                },
+                closeRecipe() {
+                    this.selectedRecipe = null;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
